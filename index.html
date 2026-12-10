@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>Feliz Navidad 2026</title>
 <meta name="robots" content="noindex"><meta property="og:type" content="website"><meta property="og:title" content="Feliz Navidad 2026"><meta property="og:description" content="Abrí la tarjeta y dejá tu saludo para la familia."><meta property="og:image" content="https://christianberasategui-cyber.github.io/navidad/vista.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Alegreya+Sans:wght@500;700;800&family=Caveat:wght@600&family=Kalam&family=Indie+Flower&family=Sacramento&family=Permanent+Marker&family=Patrick+Hand&display=swap">
@@ -44,9 +44,9 @@ textarea{flex:1 1 220px;height:52px;resize:none;background:var(--paper);color:#3
 #name{flex:0 1 170px;height:52px;background:var(--paper);color:#33101a;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:17px}
 select{height:44px;background:var(--paper);color:#33101a;border:0;border-radius:10px;padding:0 8px;font-size:18px;max-width:160px}
 label{display:flex;gap:8px;align-items:center;font-size:15px}input[type=range]{width:96px;height:44px;accent-color:var(--gold)}
-#hint{margin:0;font-size:15px}
+#hint{margin:0;font-size:15px}.short #hint,.short #fmt,.short #inks,.short #del,.short #stage~#bar .row:has(#hint){display:none}.short #bar{gap:4px;padding-block:6px}
 #toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--paper);color:#33101a;padding:10px 16px;border-radius:10px;max-width:calc(100% - 32px);box-shadow:0 6px 20px #0008;font-size:16px;z-index:5}
-@media(max-width:600px){#bar{gap:6px}button{padding:0 12px}input[type=range]{width:76px}#inks button{width:33px}select{max-width:120px}}
+@media(max-width:600px){#name{flex:1 1 100%;height:46px}textarea{flex-basis:100%;height:46px}#hint{font-size:13px}#bar{gap:6px}button{padding:0 12px}input[type=range]{width:76px}#inks button{width:33px}select{max-width:120px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="gl" aria-label="Tarjeta desplegable en 3D con el pesebre: María, José y el Niño Dios, una vaca, un burro, una cabra y los tres Reyes Magos"></canvas>
@@ -56,8 +56,8 @@ label{display:flex;gap:8px;align-items:center;font-size:15px}input[type=range]{w
 <div id="sign" hidden>
   <div id="stage"><div id="sheet" aria-label="Hoja de firmas"></div></div>
   <div id="bar">
-    <div class="row" id="edit" hidden><input id="name" maxlength="30" autocomplete="name" aria-label="Tu nombre" placeholder="Tu nombre"><textarea id="txt" maxlength="280" aria-label="Tu mensaje" placeholder="Escribí tu mensaje"></textarea>
-      <select id="font" aria-label="Letra"></select><label>Tamaño<input id="size" type="range" min="26" max="96"></label><label>Giro<input id="rot" type="range" min="-30" max="30"></label></div>
+    <div class="row" id="edit"><input id="name" maxlength="30" autocomplete="name" aria-label="Tu nombre" placeholder="Tu nombre"><textarea id="txt" maxlength="280" aria-label="Tu mensaje" placeholder="Escribí tu mensaje"></textarea>
+      <span class="row" id="fmt"><select id="font" aria-label="Letra"></select><label>Tamaño<input id="size" type="range" min="26" max="96"></label><label>Giro<input id="rot" type="range" min="-30" max="30"></label></span></div>
     <div class="row" id="other" hidden><span id="oname"></span><button id="odel" hidden>Quitar esta firma</button></div>
     <div class="row"><p id="hint"></p></div>
     <div class="row"><button id="mt" aria-pressed="true">Escribir</button><button id="md" aria-pressed="false">Dibujar</button><div id="inks"></div><button id="del">Borrar</button><div class="row nav"><button id="pp" aria-label="Página anterior">‹</button><span id="pl"></span><button id="pn" aria-label="Página siguiente">›</button><button id="done" class="main">Listo</button></div></div>
@@ -179,20 +179,20 @@ function paint(){
    const N=Math.min(8,maxp()+(ro?1:2));$('pl').textContent=`${page+1} de ${Math.max(N,page+1)}`;$('pp').disabled=!page;$('pn').disabled=page+1>=N;
    $('del').hidden=ro||!(sel||(mode==='d'&&mine.some(i=>i.k==='d')));$('del').textContent=sel?'Borrar':'Deshacer trazo'}
   onPaint()}
-function pick(u,it){sel=u===ME&&!ro?it:null;osel=u===ME?null:{u,it};$('edit').hidden=!(sel&&sel.k==='t');
+function pick(u,it){sel=u===ME&&!ro?it:null;osel=u===ME?null:{u,it};$('edit').hidden=ro||(sel&&sel.k==='d');$('fmt').hidden=!(sel&&sel.k==='t');if(!sel){$('txt').value='';$('name').value=myName}
   if(sel&&sel.k==='t'){$('txt').value=sel.v||'';$('name').value=sel.n||'';$('font').value=fnt(sel.f);$('size').value=num(sel.s,46);$('rot').value=num(sel.r,0);$('txt').style.fontFamily=`"${fnt(sel.f)}",cursive`}
   $('other').hidden=!osel;if(osel)$('oname').textContent='Firma de '+(it.n||nm(u));$('odel').hidden=!(osel&&canEdit);if(sel){ink=hex(sel.c);inks()}hint();paint()}
-function unpick(){sel=osel=null;mine=mine.filter(i=>i.k==='d'||(i.v||'').trim());$('edit').hidden=$('other').hidden=true;hint();paint()}
-const hint=()=>{$('hint').hidden=!!(sel||osel);$('hint').textContent=ro?'Podés leer las firmas.':mode==='d'?'Dibujá directamente sobre la hoja.':'Tocá la hoja donde quieras dejar tu mensaje. Pueden firmar varios desde el mismo teléfono.'};
+function unpick(){sel=osel=null;mine=mine.filter(i=>i.k==='d'||(i.v||'').trim());$('txt').value='';$('name').value=myName;$('edit').hidden=ro;$('fmt').hidden=$('other').hidden=true;hint();paint()}
+const hint=()=>{$('hint').hidden=!!(sel||osel);$('hint').textContent=ro?'Podés leer las firmas.':mode==='d'?'Dibujá directamente sobre la hoja.':'Escribí tu nombre y tu mensaje, o tocá la hoja para elegir el lugar. Pueden firmar varios desde el mismo teléfono.'};
 const pos=e=>{const r=sheet.getBoundingClientRect();return[Math.round(Math.min(1190,Math.max(10,(e.clientX-r.left)/r.width*1200))),Math.round(Math.min(890,Math.max(10,(e.clientY-r.top)/r.height*900)))]};
 function follow(mv,up){const f=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',f);removeEventListener('pointercancel',f);up&&up()};addEventListener('pointermove',mv);addEventListener('pointerup',f);addEventListener('pointercancel',f)}
 function drag(e,it){const[a,b]=pos(e),x=it.x,y=it.y;let moved=false;follow(v=>{const[c,d]=pos(v);if(Math.abs(c-a)+Math.abs(d-b)<6&&!moved)return;moved=true;it.x=x+c-a;it.y=y+d-b;paint()},()=>{if(moved)touch()})}
 sheet.onpointerdown=e=>{if(ro)return unpick();e.preventDefault();const[x,y]=pos(e);
-  if(mode==='d'){if(JSON.stringify(mine).length>150000)return toast('Tu dibujo ya está completo.');const it={p:page,k:'d',c:ink,w:6,d:[x,y,x,y]};mine.push(it);sel=null;follow(v=>{const[a,b]=pos(v),n=it.d.length;if(Math.abs(a-it.d[n-2])+Math.abs(b-it.d[n-1])<4)return;it.d.push(a,b);paint()},touch);paint();return}
+  if(mode==='d'){if(JSON.stringify(mine).length>150000)return toast('Tu dibujo ya está completo.');const it={p:page,k:'d',n:myName,c:ink,w:6,d:[x,y,x,y]};mine.push(it);sel=null;follow(v=>{const[a,b]=pos(v),n=it.d.length;if(Math.abs(a-it.d[n-2])+Math.abs(b-it.d[n-1])<4)return;it.d.push(a,b);paint()},touch);paint();return}
   if(sel||osel)return unpick();
   const it={p:page,k:'t',x:Math.min(1000,Math.max(200,x)),y:Math.min(820,Math.max(190,y)),s:46,r:0,f:font,c:ink,v:'',n:myName};mine.push(it);pick(ME,it);$('txt').focus()};
-$('txt').oninput=()=>{if(sel){sel.v=$('txt').value;touch()}};
-$('name').oninput=()=>{if(sel){sel.n=myName=$('name').value;try{localStorage.setItem('navidad-nombre',myName)}catch(e){}touch()}};
+$('txt').oninput=()=>{if(!sel&&!ro&&$('txt').value.trim()){const v=$('txt').value,used=items().filter(x=>x.it.k==='t').map(x=>x.it);let at=null;for(let y=230;y<=790&&!at;y+=140)for(const x of[330,870])if(!at&&!used.some(i=>Math.abs(i.x-x)<400&&Math.abs(i.y-y)<120))at=[x,y];at=at||[600,500];if(mode==='d'){mode='t';$('mt').setAttribute('aria-pressed',true);$('md').setAttribute('aria-pressed',false);sheet.classList.remove('draw')}const it={p:page,k:'t',x:at[0],y:at[1],s:46,r:0,f:font,c:ink,v,n:myName};mine.push(it);pick(ME,it)}if(sel){sel.v=$('txt').value;touch()}};
+$('name').oninput=()=>{myName=$('name').value;try{localStorage.setItem('navidad-nombre',myName)}catch(e){}if(sel&&sel.k==='t'){sel.n=myName;touch()}else if(mode==='d'){let h=0;for(const i of mine)if(i.k==='d'&&!i.n){i.n=myName;h=1}if(h)touch()}};
 $('font').innerHTML=FONTS.map(f=>`<option value="${f[0]}" style="font-family:'${f[0]}'">${f[1]}</option>`).join('');
 $('font').onchange=()=>{font=$('font').value;$('txt').style.fontFamily=`"${font}",cursive`;if(sel){sel.f=font;touch()}};
 $('size').oninput=()=>{if(sel){sel.s=+$('size').value;touch()}};$('rot').oninput=()=>{if(sel){sel.r=+$('rot').value;touch()}};
@@ -206,8 +206,9 @@ $('odel').onclick=async()=>{const{u,it}=osel;const left=all[u].filter(i=>i!==it)
 $('pp').onclick=()=>{page--;unpick()};$('pn').onclick=()=>{page++;unpick()};
 function openSign(){if($('go').disabled)return;$('sign').hidden=false;for(const i of['mt','md','inks'])$(i).hidden=ro;setMode('t')}
 $('go').onclick=openSign;
-$('done').onclick=()=>{const f=mine.find(i=>i.k==='t'&&(i.v||'').trim()&&!(i.n||'').trim());if(f&&!ro){page=f.p;pick(ME,f);$('name').focus();toast('Agregá tu nombre para que sepan quién firma.');return}unpick();$('sign').hidden=true;save();paint();who();if(local&&mine.length)toast('Esta firma queda sin guardar. Abrí el enlace completo de WhatsApp.')};
+$('done').onclick=()=>{const f=mine.find(i=>(i.k==='d'||(i.v||'').trim())&&!(i.n||'').trim());if(f&&!ro){page=f.p;if(f.k==='t')pick(ME,f);$('edit').hidden=false;$('name').focus();toast('Agregá tu nombre para que sepan quién firma.');return}unpick();$('sign').hidden=true;save();paint();who();if(local&&mine.length)toast('Esta firma queda sin guardar. Abrí el enlace completo de WhatsApp.')};
 addEventListener('pagehide',save);
+if(window.visualViewport){const vv=()=>{const s=$('sign').style;s.height=visualViewport.height+'px';s.top=visualViewport.offsetTop+'px';s.bottom='auto';$('sign').classList.toggle('short',visualViewport.height<520&&innerWidth<700)};visualViewport.addEventListener('resize',vv);visualViewport.addEventListener('scroll',vv);vv()}
 
 // ---------- escena 3D ----------
 const T={t:0,target:0,start:0,from:0},W=6.4,D=4.8;
